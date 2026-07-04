@@ -1,34 +1,104 @@
-## Join-Domain
-# Overview
-This project covers joining the Windows 11 client to the Houtech.local domain — from configuring static IPs on both the domain controller and client, through the actual domain join process, to verifying a domain account could successfully sign in.
-# Objectives
+#  Joining the Windows 11 Client to the Domain
 
-- Verify and configure network settings on the domain controller so it can reliably serve DNS
-- Assign a static IP and matching DNS server to the Windows 11 client
+## Overview
+
+Configured networking on both machines and joined the Windows 11 client to the Houtech.local domain, then verified the join by signing in with a domain account.
+
+## Objectives
+
+
+- Confirm and configure the domain controller's network settings for reliable client discovery
+- Assign a static IP and matching DNS configuration on both the server and client
 - Join the Windows 11 client to the Houtech.local domain
-- Verify the join succeeded both on the client and in Active Directory
-- Confirm a domain user account could authenticate on the joined client
+- Verify the join at both the client and domain controller
+- Confirm domain authentication works end-to-end with a real domain user account
 
-# Step-by-Step
 
-- I opened an elevated Command Prompt on Server 19 via the Run dialog so I could run diagnostics and configuration commands before joining any clients.
-- I ran ipconfig on the domain controller to check its existing IP address, subnet mask, and default gateway.
-- I opened the network adapter's Ethernet Properties and selected Internet Protocol Version 4 (TCP/IPv4) to reach the settings for a static IP and DNS server.
-- I set the domain controller's IP to 10.0.2.15, subnet mask 255.255.255.0, gateway 10.0.2.2, and pointed its preferred DNS server back at itself (10.0.2.15) so it could host the Houtech.local DNS zone.
-- I opened the same TCP/IPv4 Properties on the Windows 11 client and assigned it a static IP of 10.0.2.20 on the same subnet, with its preferred DNS server set to 10.0.2.15 (the domain controller).
-- I opened an elevated command prompt on the client and ran sysdm.cpl to jump directly to System Properties.
-- I clicked "Change" on the Computer Name tab, selected "Domain," and typed Houtech.local as the domain to join.
-- I double-checked the domain field read "houtech.local" correctly before clicking OK, to avoid a failed join from a typo.
-- I entered HOUTECH300\Administrator and the corresponding password at the Windows Security credentials prompt.
-- I clicked OK and received the "Welcome to the Houtech.local domain" confirmation message.
-- I opened Active Directory Users and Computers on the domain controller and confirmed a new computer object named WINDOWS11 appeared in the default Computers container.
-- I expanded the Department OU and opened Human Resources in ADUC to review existing domain user accounts before choosing one to test sign-in with.
-- I restarted the Windows 11 client, selected "Other user," and signed in with the domain account dsmith, confirming the sign-in target read "HOUTECH300."
-- I checked the Start menu after signing in and confirmed the account showed as David Smith, dsmith@Houtech.local, verifying the domain authentication worked end-to-end.
+## Process
 
-# Conclusion
+1. Opening an Elevated Command Prompt
 
-- The Windows 11 client was successfully joined to the Houtech.local domain
-- A new computer object (WINDOWS11) was created and verified in Active Directory
-- A domain user account (dsmith) successfully authenticated on the client, confirming the trust relationship works
-- The client is now ready to receive domain-based policies, permissions, and resources
+Opened the Run dialog on Server 19, typed cmd, and launched it with administrative privileges to run network diagnostics and configuration commands.
+
+![image alt](https://github.com/Hamedadams01/Join-Domain/blob/main/Screenshot%202026-06-22%20071357.png?raw=true)
+
+2. Checking the Domain Controller's Network Configuration
+
+Ran ipconfig on the domain controller to check its existing IP address, subnet mask, and default gateway.
+
+![image alt](https://github.com/Hamedadams01/Join-Domain/blob/main/Screenshot%202026-06-22%20071418.png?raw=true)
+
+3. Opening TCP/IPv4 Settings
+
+Opened the network adapter's Ethernet Properties from Control Panel and selected Internet Protocol Version 4 (TCP/IPv4) to reach the settings for a static IP and DNS server.
+
+![image alt](https://github.com/Hamedadams01/Join-Domain/blob/main/Screenshot%202026-06-22%20071604.png?raw=true)
+
+4. Setting a Static IP and Self-Referencing DNS on the DC
+
+Set the domain controller's IP to 10.0.2.15, subnet mask 255.255.255.0, default gateway 10.0.2.2, and pointed the preferred DNS server back at itself (10.0.2.15) so it could host the Houtech.local DNS zone.
+
+![image alt](https://github.com/Hamedadams01/Join-Domain/blob/main/Screenshot%202026-06-22%20085020.png?raw=true
+)
+
+5. Setting a Static IP and DNS on the Windows 11 Client
+
+Assigned the client a static IP of 10.0.2.20 on the same subnet, with its preferred DNS server set to 10.0.2.15 (the domain controller).
+
+![image alt](https://github.com/Hamedadams01/Join-Domain/blob/main/Screenshot%202026-07-01%20095919.png?raw=true)
+
+6. Opening System Properties on the Client
+
+Opened an elevated command prompt on the Windows 11 client and ran sysdm.cpl to jump directly to the System Properties window and the Computer Name tab.
+
+![image alt](https://github.com/Hamedadams01/Join-Domain/blob/main/Screenshot%202026-06-22%20080256.png?raw=true)
+
+7. Selecting Domain and Entering the Domain Name
+
+Clicked "Change" on the Computer Name tab, selected the Domain radio button, and entered Houtech.local as the domain to join.
+
+![image alt](https://github.com/Hamedadams01/Join-Domain/blob/main/Screenshot%202026-06-22%20080324.png?raw=true)
+
+8. Confirming the Domain Name
+
+Double-checked that the domain field correctly read houtech.local before submitting, to avoid a failed join from an FQDN typo.
+
+![image alt](https://github.com/Hamedadams01/Join-Domain/blob/main/Screenshot%202026-06-22%20083149.png?raw=true)
+
+9. Entering Credentials to Authorize the Join
+
+Responded to the Windows Security prompt requesting the name and password of an account with permission to join the domain.
+![image alt](https://github.com/Hamedadams01/Join-Domain/blob/main/Screenshot%202026-06-22%20083237.png?raw=true)
+10. Authenticating as the Domain Administrator
+
+Entered HOUTECH300\Administrator with the corresponding password to authorize creation of the new computer object in Active Directory.
+![image alt](https://github.com/Hamedadams01/Join-Domain/blob/main/Screenshot%202026-06-22%20083953.png?raw=true)
+11. Confirming a Successful Domain Join
+
+Received the message "Welcome to the Houtech.local domain" after Windows processed the request.
+
+![image alt](https://github.com/Hamedadams01/Join-Domain/blob/main/Screenshot%202026-06-22%20084036.png?raw=true)
+
+12. Verifying the New Computer Object in Active Directory
+
+Opened Active Directory Users and Computers on the domain controller, browsed to the default Computers container, and confirmed a new computer object named WINDOWS11 had appeared.
+
+![image alt](https://github.com/Hamedadams01/Join-Domain/blob/main/Screenshot%202026-06-22%20084728.png?raw=true
+)
+13. Reviewing Existing Domain User Accounts
+
+Expanded the Department OU and opened the Human Resources OU to review existing domain user accounts and the department's security group ahead of a sign-in test.
+
+![image alt](https://github.com/Hamedadams01/Join-Domain/blob/main/Screenshot%202026-06-22%20090301.png?raw=true
+)
+14. Signing In to the Client with a Domain Account
+
+Restarted the Windows 11 client, selected "Other user," and signed in with the domain account dsmith, with the sign-in target correctly showing HOUTECH300.
+
+![image alt](https://github.com/Hamedadams01/Join-Domain/blob/main/Screenshot%202026-06-22%20090349.png?raw=true)
+
+15. Confirming Successful Domain Authentication
+
+Checked the Start menu and confirmed the signed-in account as David Smith (dsmith@Houtech.local) — proof the client authenticated against Active Directory rather than a local account.
+
+![image alt](https://github.com/Hamedadams01/Join-Domain/blob/main/Screenshot%202026-06-22%20090933.png?raw=true)
